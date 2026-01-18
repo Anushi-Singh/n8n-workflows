@@ -1,0 +1,489 @@
+{
+  "name": "Credit Card Statements Tracker",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "485f367d-a563-46e7-9ebf-d1fc727420a6",
+      "name": "Manual Trigger - For Testing",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        48,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "includeSpamTrash": false,
+          "sender": "estatements@aubank.in OR statement@getonecard.app OR Statements@sbicard.com OR Emailstatements.cards@hdfcbank.net OR credit_cards@icicibank.com"
+        },
+        "options": {}
+      },
+      "id": "723723c9-ad04-458c-a10e-123ddb6c532e",
+      "name": "Gmail Trigger - Ongoing Monitoring",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1,
+      "position": [
+        272,
+        464
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YYvXiRLV4jDvuM1d",
+          "name": "Gmail account"
+        }
+      },
+      "notes": "Automatically checks for new emails every 5 minutes"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "4665b173-451a-4d3b-8a14-f07c63d37a2b",
+              "leftValue": "={{ $json.from.value[0].address }}",
+              "rightValue": "estatements@aubank.in ",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "fa7e865d-fd42-4676-b0c2-b40b6005ef4a",
+              "leftValue": "={{ $json.from.value[0].address }}",
+              "rightValue": "statement@getonecard.app",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "e5b7352a-6813-42fd-ad72-79764718277a",
+              "leftValue": "={{ $json.from.value[0].address }}",
+              "rightValue": "Statements@sbicard.com",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "dac31d24-67a6-4e16-93fd-36172925c878",
+              "leftValue": "={{ $json.from.value[0].address }}",
+              "rightValue": "Emailstatements.cards@hdfcbank.net",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            },
+            {
+              "id": "672fc8f4-58dc-4fcf-a990-2d6fecf183df",
+              "leftValue": "={{ $json.from.value[0].address }}",
+              "rightValue": "credit_cards@icicibank.com",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "id": "4fd1acc8-bc13-4888-a0b8-f6c771d68ad1",
+      "name": "Filter Credit Card Emails",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        496,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "messageId": "={{ $json.id }}",
+        "simple": false,
+        "options": {}
+      },
+      "id": "2a574504-196d-43e5-8eaa-55731f35d4df",
+      "name": "Gmail - Get Full Email Content",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        368
+      ],
+      "webhookId": "13762d2a-e600-4e0b-bd32-ccee578f6acb",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YYvXiRLV4jDvuM1d",
+          "name": "Gmail account"
+        }
+      },
+      "notes": "Fetches complete email body for parsing"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "assign-subject",
+              "name": "emailSubject",
+              "value": "={{ $json.subject }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-body",
+              "name": "emailBody",
+              "value": "={{ $json.html }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-from",
+              "name": "emailFrom",
+              "value": "={{ $json.from }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-date",
+              "name": "emailDate",
+              "value": "={{ $json.date }}",
+              "type": "string"
+            },
+            {
+              "id": "assign-id",
+              "name": "emailId",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "818908e2-d470-41d4-afaa-d919d1b94cbe",
+      "name": "Extract Email Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        944,
+        368
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "533caf2f-c33d-4fef-9b09-86589bcc7b9c",
+      "name": "Merge Parsed Data",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2.1,
+      "position": [
+        1392,
+        368
+      ],
+      "alwaysOutputData": false
+    },
+    {
+      "parameters": {
+        "jsCode": "// Clean and validate the parsed data\nconst input = $input.first().json;\n\nlet parsedData;\ntry {\n  // Handle OpenAI response\n  const aiResponse = input.message?.content || input.response || input.output || JSON.stringify(input);\n  \n  // Extract JSON from response\n  const jsonMatch = aiResponse.match(/\\{[\\s\\S]*\\}/);\n  if (jsonMatch) {\n    parsedData = JSON.parse(jsonMatch[0]);\n  } else {\n    throw new Error('No JSON found');\n  }\n} catch (error) {\n  // Fallback if parsing fails\n  parsedData = {\n    dueDate: new Date().toISOString().split('T')[0],\n    amount: '0',\n    merchant: 'Parse Error',\n    cardType: 'Unknown',\n    category: 'Other',\n    currency: 'INR'\n  };\n}\n\n// Clean and validate\nreturn [{\n  json: {\n    dueDate: parsedData.transactionDate || new Date().toISOString().split('T')[0],\n    amount: parseFloat(parsedData.amount) || 0,\n    merchant: parsedData.merchant || 'Unknown',\n    cardType: parsedData.cardType || 'Unknown',\n    category: parsedData.category || 'Other',\n    currency: parsedData.currency || 'INR',\n    processedAt: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "6d5b71e9-1161-48fb-ae90-34d741eef8ba",
+      "name": "Clean & Validate Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1616,
+        368
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/1DJ75Dj7JV4yvpWC0DGKRFF3MetdV4pIyadBtXvxZgpg/edit?gid=0#gid=0",
+          "__regex": "https:\\/\\/(?:drive|docs)\\.google\\.com(?:\\/.*|)\\/d\\/([0-9a-zA-Z\\-_]+)(?:\\/.*|)"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Sheet1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "transactionDate": "Due Date",
+            "amount": "Amount",
+            "merchant": "Merchant",
+            "cardType": "Card Type",
+            "category": "Category",
+            "currency": "Currency",
+            "processedAt": "Processed At"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "transactionDate",
+              "displayName": "transactionDate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "amount",
+              "displayName": "amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "merchant",
+              "displayName": "merchant",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "cardType",
+              "displayName": "cardType",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "currency",
+              "displayName": "currency",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "processedAt",
+              "displayName": "processedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "63f972f4-9356-48e3-96a7-3a9b705b7a29",
+      "name": "Append to Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1840,
+        368
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "1A3u2fvRMG6DFu29",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ========================================\n// UNIVERSAL CREDIT CARD STATEMENT PARSER\n// Compatible with both modes\n// ========================================\n\n// Get input data (works in both modes)\nlet inputData;\ntry {\n    // Try \"Run Once for Each Item\" mode\n    inputData = {\n        html: $json.html || $json.emailBody || $json.snippet || '',\n        emailFrom: $json.from || $json.emailFrom || '',\n        emailSubject: $json.subject || $json.emailSubject || ''\n    };\n} catch (e) {\n    // Fallback to \"Run Once for All Items\" mode\n    const item = $input.all()[0];\n    inputData = {\n        html: item.json.html || item.json.emailBody || item.json.snippet || '',\n        emailFrom: item.json.from || item.json.emailFrom || '',\n        emailSubject: item.json.subject || item.json.emailSubject || ''\n    };\n}\n\nconst { html, emailFrom, emailSubject } = inputData;\nconst fullText = html + ' ' + emailSubject + ' ' + emailFrom;\n\n// ========================================\n// 1. DETECT BANK & CARD NAME\n// ========================================\n\nfunction detectBankAndCard(text) {\n    const bankPatterns = [\n        // AU Bank\n        { pattern: /AU.*?(Small Finance Bank|Zenith Credit Card)/i, bank: 'AU Small Finance Bank', card: 'AU Zenith Credit Card' },\n        { pattern: /aubank\\.in/i, bank: 'AU Small Finance Bank', card: 'AU Credit Card' },\n        \n        // SBI\n        { pattern: /SBI.*?Credit Card/i, bank: 'SBI Card', card: 'SBI Credit Card' },\n        { pattern: /sbicards?@sbicard\\.com/i, bank: 'SBI Card', card: 'SBI Credit Card' },\n        \n        // ICICI\n        { pattern: /ICICI.*?Bank.*?Credit Card/i, bank: 'ICICI Bank', card: 'ICICI Credit Card' },\n        { pattern: /icicibank\\.com/i, bank: 'ICICI Bank', card: 'ICICI Credit Card' },\n        \n        // OneCard (Federal Bank)\n        { pattern: /Federal.*?One.*?Credit Card/i, bank: 'Federal Bank', card: 'OneCard' },\n        { pattern: /OneCard/i, bank: 'Federal Bank', card: 'OneCard' },\n        \n        // HDFC\n        { pattern: /HDFC.*?Bank.*?Credit Card/i, bank: 'HDFC Bank', card: 'HDFC Credit Card' },\n        { pattern: /hdfcbank\\.com/i, bank: 'HDFC Bank', card: 'HDFC Credit Card' },\n        \n        // Axis Bank\n        { pattern: /Axis.*?Bank.*?Credit Card/i, bank: 'Axis Bank', card: 'Axis Credit Card' },\n        { pattern: /axisbank\\.com/i, bank: 'Axis Bank', card: 'Axis Credit Card' },\n        \n        // Kotak\n        { pattern: /Kotak.*?Mahindra/i, bank: 'Kotak Mahindra Bank', card: 'Kotak Credit Card' },\n        { pattern: /kotak\\.com/i, bank: 'Kotak Mahindra Bank', card: 'Kotak Credit Card' },\n        \n        // American Express\n        { pattern: /American Express|Amex/i, bank: 'American Express', card: 'Amex Card' },\n        \n        // Citibank\n        { pattern: /Citi.*?Bank/i, bank: 'Citibank', card: 'Citi Credit Card' },\n        { pattern: /citibank\\.co\\.in/i, bank: 'Citibank', card: 'Citi Credit Card' },\n        \n        // Generic fallback\n        { pattern: /credit card/i, bank: 'Unknown Bank', card: 'Credit Card' }\n    ];\n    \n    for (const {pattern, bank, card} of bankPatterns) {\n        if (pattern.test(text)) {\n            return { bank, card };\n        }\n    }\n    \n    return { bank: 'Unknown Bank', card: 'Credit Card' };\n}\n\nconst { bank, card } = detectBankAndCard(fullText);\n\n// Extract last 4 digits\nlet cardLast4 = '';\nconst last4Patterns = [\n    /(?:ending|xxxx|card).*?(\\d{4})/i,\n    /xx(\\d{4})/i,\n    /(\\d{4})\\s*$/m\n];\n\nfor (const pattern of last4Patterns) {\n    const match = fullText.match(pattern);\n    if (match) {\n        cardLast4 = match[1];\n        break;\n    }\n}\n\nconst cardIdentifier = cardLast4 ? `${card} (${cardLast4})` : card;\n\n// ========================================\n// 2. EXTRACT AMOUNTS\n// ========================================\n\nfunction extractAmount(text, label) {\n    const patterns = [\n        new RegExp(`${label}[\\\\s\\\\S]{0,200}?(?:₹|Rs\\\\.?|INR)\\\\s*([\\\\d,]+\\\\.?\\\\d*)`, 'i'),\n        new RegExp(`<td[^>]*>[^<]*${label}[^<]*<\\\\/td>[\\\\s\\\\S]{0,100}?<td[^>]*>(?:₹|Rs\\\\.?)?\\\\s*([\\\\d,]+\\\\.?\\\\d*)`, 'i'),\n        new RegExp(`${label}[\\\\s\\\\S]{0,100}?([\\\\d,]+\\\\.\\\\d{2})`, 'i'),\n        new RegExp(`(?:₹|Rs\\\\.?)\\\\s*([\\\\d,]+\\\\.?\\\\d*)[\\\\s\\\\S]{0,50}?${label}`, 'i'),\n        new RegExp(`${label}[\\\\s\\\\S]{0,100}?(?:₹|Rs\\\\.?)\\\\s*([\\\\d,]+\\\\.?\\\\d*)\\\\s*CR`, 'i')\n    ];\n    \n    for (const pattern of patterns) {\n        const match = text.match(pattern);\n        if (match && match[1]) {\n            return match[1].replace(/,/g, '');\n        }\n    }\n    return '0';\n}\n\n// Total Amount Due\nconst totalLabels = ['Total Amount Due', 'Total amount due', 'Total Outstanding', 'Amount Payable'];\nlet totalAmount = '0';\nfor (const label of totalLabels) {\n    totalAmount = extractAmount(html, label);\n    if (totalAmount !== '0') break;\n}\n\n// Minimum Amount Due\nconst minimumLabels = ['Minimum Amount Due', 'Minimum amount due', 'Minimum Payment', 'Min Amount Due'];\nlet minimumAmount = '0';\nfor (const label of minimumLabels) {\n    minimumAmount = extractAmount(html, label);\n    if (minimumAmount !== '0') break;\n}\n\n// ========================================\n// 3. EXTRACT DATE\n// ========================================\n\nfunction extractDate(text) {\n    const datePatterns = [\n        /Payment Due Date[\\\\s\\\\S]{0,100}?(\\\\d{1,2}[-\\\\/\\\\s](?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[\\\\s-]*\\\\d{4})/i,\n        /(?:Due Date|Payment due|due by)[\\\\s\\\\S]{0,100}?(\\\\d{1,2}[-\\\\/\\\\s](?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[\\\\s-]*\\\\d{4})/i,\n        /(?:Due Date|Payment)[\\\\s\\\\S]{0,100}?(\\\\d{2}[-\\\\/]\\\\d{2}[-\\\\/]\\\\d{4})/i,\n        /by\\\\s+(\\\\w+\\\\s+\\\\d{1,2},?\\\\s+\\\\d{4})/i,\n        /due[\\\\s\\\\S]{0,50}?(\\\\d{1,2}\\\\s+\\\\w{3,}\\\\s+\\\\d{4})/i\n    ];\n    \n    for (const pattern of datePatterns) {\n        const match = text.match(pattern);\n        if (match && match[1]) {\n            try {\n                const dateStr = match[1].replace(/[-\\\\/]/g, ' ');\n                const parsedDate = new Date(dateStr);\n                \n                if (!isNaN(parsedDate.getTime())) {\n                    return parsedDate.toISOString().split('T')[0];\n                }\n            } catch (e) {\n                continue;\n            }\n        }\n    }\n    \n    const fallbackDate = new Date();\n    fallbackDate.setDate(fallbackDate.getDate() + 15);\n    return fallbackDate.toISOString().split('T')[0];\n}\n\nconst dueDate = extractDate(fullText);\n\n// ========================================\n// 4. EXTRACT STATEMENT PERIOD\n// ========================================\n\nfunction extractStatementPeriod(text) {\n    const periodPatterns = [\n        /(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\\\s*\\\\d{4}/i,\n        /statement for\\\\s+(\\\\w+)/i,\n        /(January|February|March|April|May|June|July|August|September|October|November|December)\\\\s*\\\\d{0,4}/i\n    ];\n    \n    for (const pattern of periodPatterns) {\n        const match = text.match(pattern);\n        if (match && match[0]) {\n            return match[0];\n        }\n    }\n    \n    return 'Unknown';\n}\n\nconst statementPeriod = extractStatementPeriod(fullText);\nconst isStatement = /statement|e-statement|monthly statement/i.test(fullText);\n\n// ========================================\n// 5. RETURN DATA\n// ========================================\n\nreturn [{\n    json: {\n        transactionDate: dueDate,\n        amount: parseFloat(totalAmount) || 0,\n        minimumDue: parseFloat(minimumAmount) || 0,\n        merchant: isStatement ? `${bank} Statement` : 'Transaction',\n        cardType: cardIdentifier,\n        bank: bank,\n        category: isStatement ? 'Statement' : 'Transaction',\n        statementPeriod: statementPeriod,\n        currency: 'INR',\n        processedAt: new Date().toISOString(),\n        emailFrom: emailFrom,\n        emailSubject: emailSubject\n    }\n}];\n\n\n\n\n"
+      },
+      "id": "2a9a0db7-f26d-4b3d-a4f8-2da11eb1ec4b",
+      "name": "Regex Parser",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1168,
+        368
+      ],
+      "notes": "Enable this if not using OpenAI. Disable the AI node above."
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 10,
+        "simple": false,
+        "filters": {
+          "sender": "estatements@aubank.in OR statement@getonecard.app OR Statements@sbicard.com OR Emailstatements.cards@hdfcbank.net OR credit_cards@icicibank.com"
+        },
+        "options": {}
+      },
+      "id": "a5f40159-7762-47f5-91a4-1a84e5af3b26",
+      "name": "Gmail - Fetch Past Data",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        272,
+        272
+      ],
+      "webhookId": "3c211293-a48e-4950-bb24-80715b5e3e63",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "YYvXiRLV4jDvuM1d",
+          "name": "Gmail account"
+        }
+      },
+      "notes": "Fetches emails from the last 2 days. Run this manually to catch up on past transactions."
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger - For Testing": {
+      "main": [
+        [
+          {
+            "node": "Gmail - Fetch Past Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger - Ongoing Monitoring": {
+      "main": [
+        [
+          {
+            "node": "Filter Credit Card Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Credit Card Emails": {
+      "main": [
+        [
+          {
+            "node": "Gmail - Get Full Email Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail - Get Full Email Content": {
+      "main": [
+        [
+          {
+            "node": "Extract Email Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Email Fields": {
+      "main": [
+        [
+          {
+            "node": "Regex Parser",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Parsed Data": {
+      "main": [
+        [
+          {
+            "node": "Clean & Validate Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Clean & Validate Data": {
+      "main": [
+        [
+          {
+            "node": "Append to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Regex Parser": {
+      "main": [
+        [
+          {
+            "node": "Merge Parsed Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail - Fetch Past Data": {
+      "main": [
+        [
+          {
+            "node": "Filter Credit Card Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "ab36053a-1aa2-4922-ad1c-52c2877ef49b",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "60769c5d9edd10faadfcedc81c2da369cfabfb87298805e4b833f520de0373ee"
+  },
+  "id": "JPBjUPy52WGxqLYt",
+  "tags": []
+}
